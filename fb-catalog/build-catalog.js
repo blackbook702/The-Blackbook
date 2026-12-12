@@ -2,9 +2,9 @@ const fs=require('fs');
 const s=fs.readFileSync('index.html','utf8');
 // collect image constants
 const consts={};
-for(const m of s.matchAll(/const ([A-Z_]+_IMG)="data:image\/(\w+);base64,([A-Za-z0-9+\/=]+)"/g)){
+for(const m of s.matchAll(/const ([A-Z0-9_]+_IMG)="data:image\/(\w+);base64,([A-Za-z0-9+\/=]+)"/g)){
   const ext=m[2]==='jpeg'?'jpg':m[2];const f=m[1].toLowerCase().replace(/_img$/,'')+'.'+ext;
-  fs.writeFileSync('fb-catalog/images/'+f,Buffer.from(m[3],'base64'));consts[m[1]]=f;}
+  if(!fs.existsSync('fb-catalog/images/'+f))fs.writeFileSync('fb-catalog/images/'+f,Buffer.from(m[3],'base64'));consts[m[1]]=f;}
 const j=s.indexOf('const PRODUCTS=[');const e=s.indexOf('\n];',j);
 const code=s.slice(j,e+3).replace('const PRODUCTS=','PRODUCTS=');
 const ctx={};for(const k of Object.keys(consts)) ctx[k]='@'+consts[k];
